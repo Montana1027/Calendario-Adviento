@@ -1,0 +1,22 @@
+{
+  "name": "Calendario de Adviento · Para Anahí",
+  "short_name": "Para Anahí",
+  "description": "24 pequeños motivos para sonreír este diciembre.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1c070e",
+  "theme_color": "#1c070e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1c070e" />
+<link rel="apple-touch-icon" href="icon.png" />
+
+</head>
+<body>
+
+  <!-- Pantalla de bienvenida con puerta -->
+  <div id="welcome-screen" class="welcome-screen">
+    <div class="welcome-content">
+      <p class="welcome-eyebrow">DICIEMBRE HA LLEGADO</p>
+      <h2 class="welcome-title">Victor te<br />espera dentro</h2>
+
+      <button id="door-btn" class="door-sticker" aria-label="Llamar a la puerta para entrar">
+        <div class="door-arch">
+          <div class="wreath"></div>
+          <div class="door-plate">Anahí</div>
+          <div class="door-panels">
+            <span></span><span></span>
+            <span></span><span></span>
+          </div>
+          <div class="door-knob"></div>
+        </div>
+      </button>
+
+      <p class="welcome-hint">Llama para entrar</p>
+    </div>
+  </div>
+
+
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">PARA</p>
+      <h1>Anahí</h1>
+      <p class="intro">
+        Este diciembre quería regalarte 24 pequeños motivos para sonreír.<br />
+        Espero que cada uno haga tu día un poquito más bonito.
+      </p>
+      <p class="signature">Con cariño, Victor <span>♡</span></p>
+    </header>
+
+    <section class="calendar-wrap">
+      <div id="calendar" class="calendar"></div>
+    </section>
+
+    <footer>
+      <p>Hecho especialmente para ti <span>✦</span></p>
+      <small>Vuelve mañana, habrá otra pequeña sorpresa.</small>
+    </footer>
+  </main>
+
+  <div id="modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button id="close-modal" class="close" aria-label="Cerrar">×</button>
+      <p id="modal-kicker" class="modal-kicker">UNA PEQUEÑA SORPRESA</p>
+      <p id="modal-day" class="modal-day">DÍA 1</p>
+      <div class="ornament">✦</div>
+      <h2 id="modal-title">Para ti</h2>
+      <p id="modal-message" class="modal-message"></p>
+      <div id="extra-content"></div>
+      <p class="modal-sign">Con cariño <span>♡</span></p>
+    </div>
+  </div>
+
+    <!-- Reproductor de lista de canciones -->
+  <audio id="bg-music" preload="auto"></audio>
+
+  <div class="music-controls">
+    <button id="music-toggle" class="music-btn" aria-label="Activar o pausar música" title="Pausar / Reproducir">
+      🔇
+    </button>
+    <button id="music-next" class="music-btn next-btn" aria-label="Siguiente canción" title="Siguiente canción">
+      ⏭
+    </button>
+  </div>
+
+  
+  <!-- Aviso flotante para días bloqueados -->
+  <div id="locked-toast" class="locked-toast" role="status" aria-live="polite"></div>
+
+
+
+  <script src="script.js"></script>
+
+  <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js");
+  }
+</script>
+
+</body>
+</html>

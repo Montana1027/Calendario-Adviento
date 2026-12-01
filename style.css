@@ -1,0 +1,888 @@
+@import url('https://googleapis.com');
+
+
+:root {
+  --bg: #1c070e;         /* Vino oscuro profundo (solo para el fondo) */
+  --pine: #7a233c;       /* Borgoña medio (sin cambios) */
+  --berry: #c27887;      /* Palo de rosa cálido (sin cambios) */
+  --cream: #f7efe9;      /* Crema rosado suave (sin cambios) */
+  --navy: #3b101d;       /* Borgoña oscuro (sin cambios) */
+  --gold: #e2be7d;       /* Dorado champán (sin cambios) */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(92, 22, 43, 0.38), transparent 65%),
+    radial-gradient(ellipse at 85% 90%, rgba(46, 10, 21, 0.55), transparent 60%),
+    var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+
+
+
+
+/* ... mantén aquí tu #snow-canvas, .page, .hero, .calendar, etc. tal cual ... */
+
+/* Nuevos tonos románticos para las tarjetas */
+.day.theme-cream { background: var(--cream); color: #3b101d; }
+.day.theme-pine  { background: var(--pine);  color: #fff6f2; }
+.day.theme-berry { background: var(--berry); color: #ffffff; }
+.day.theme-navy  { background: var(--navy);  color: #f2dfe3; }
+
+
+/* Lienzo de nieve cayendo en el fondo */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+button { font: inherit; }
+
+.page {
+  position: relative;
+  z-index: 1;
+  width: min(1020px, 92%);
+  margin: 0 auto;
+  padding: 54px 0 40px;
+}
+
+.hero {
+  text-align: center;
+  margin: 0 auto 42px;
+}
+
+.eyebrow {
+  color: var(--gold);
+  letter-spacing: 0.28em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+h1 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(3.4rem, 8vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 10px 0 16px;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.intro {
+  color: #dce3ee;
+  line-height: 1.6;
+  font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+  margin: 0 auto;
+  max-width: 580px;
+}
+
+.signature {
+  color: var(--gold);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  margin: 16px 0 0;
+}
+
+/* Cuadrícula tipo Bento desordenada */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 112px;
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.day {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 16px 18px;
+  text-align: left;
+
+  /* Borde sutil y efecto de relieve 3D */
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 4px solid rgba(0, 0, 0, 0.38);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),   /* Brillo superior */
+    inset 0 -2px 5px rgba(0, 0, 0, 0.18),        /* Sombra interna inferior */
+    0 8px 18px rgba(0, 0, 0, 0.42);              /* Sombra proyectada */
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+/* Ajuste de borde para las tarjetas claras (crema) para que no se pierda el relieve */
+.day.theme-cream {
+  background: var(--cream);
+  color: #3b101d;
+  border-color: rgba(255, 255, 255, 0.85);
+  border-bottom-color: #cbb8ae;
+}
+
+.day.theme-pine  { background: var(--pine);  color: #fff6f2; }
+.day.theme-berry { background: var(--berry); color: #ffffff; }
+.day.theme-navy  { background: var(--navy);  color: #f2dfe3; }
+
+/* Efecto al pasar el mouse (se eleva ligeramente) */
+.day:hover:not(:disabled) {
+  transform: translateY(-3px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.18),
+    0 12px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Efecto al hacer clic (se hunde como botón físico) */
+.day:active:not(:disabled) {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+
+/* Tamaños variados */
+.day[data-size="wide"] { grid-column: span 2; }
+.day[data-size="tall"] { grid-row: span 2; }
+.day[data-size="normal"] { grid-column: span 1; grid-row: span 1; }
+
+.day .number {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(2.1rem, 3.5vw, 2.8rem);
+  line-height: 1;
+  font-weight: 800;
+  z-index: 2;
+}
+
+.day .hint {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+  z-index: 2;
+}
+
+
+.day:disabled {
+  cursor: not-allowed;
+}
+
+.day.locked .hint {
+  opacity: 0.45;
+}
+
+.day.opened::after {
+  content: '✓';
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  opacity: 0.85;
+  z-index: 2;
+}
+
+/* Tarjeta especial del Día 24 (Dorada con listón en cruz) */
+.day.special {
+  grid-column: span 2;
+  grid-row: span 2;
+  background: linear-gradient(135deg, #f0dcaf 0%, #c89f53 55%, #e3c482 100%) !important;
+  color: #ffffff !important;
+  border: none;
+}
+
+.day.special .number {
+  font-size: clamp(3.6rem, 6vw, 4.8rem);
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 10px rgba(84, 58, 14, 0.25);
+}
+
+.day.special .badge-24 {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #4d3510;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 99px;
+  z-index: 3;
+}
+
+/* Listón cruzado */
+.ribbon-v, .ribbon-h {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.5);
+  z-index: 1;
+  pointer-events: none;
+}
+.ribbon-v {
+  top: 0; bottom: 0; left: 50%;
+  width: 24px;
+  transform: translateX(-50%);
+}
+.ribbon-h {
+  left: 0; right: 0; top: 50%;
+  height: 24px;
+  transform: translateY(-50%);
+}
+
+/* Moño central */
+.bow-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 74px; height: 44px;
+  z-index: 2;
+  pointer-events: none;
+}
+.bow-center::before, .bow-center::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  width: 34px; height: 26px;
+  border: 5px solid rgba(255, 255, 255, 0.88);
+  border-radius: 50% 50% 15% 50%;
+}
+.bow-center::before {
+  left: 2px;
+  transform: rotate(-18deg);
+}
+.bow-center::after {
+  right: 2px;
+  border-radius: 50% 50% 50% 15%;
+  transform: rotate(18deg);
+}
+
+footer {
+  text-align: center;
+  margin-top: 48px;
+  color: #b4c0d4;
+}
+footer p { margin: 0 0 6px; font-size: 0.95rem; }
+footer span { color: var(--gold); }
+footer small { opacity: 0.7; font-size: 0.78rem; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 70; display: none; place-items: center;
+  padding: 20px; background: rgba(6, 9, 16, 0.84); backdrop-filter: blur(6px);
+}
+.modal-backdrop.show { display: grid; animation: fade 0.2s ease; }
+
+.modal {
+  position: relative;
+  width: min(450px, 100%);
+  max-height: 85vh;          /* Evita que se salga de la pantalla del celular */
+  overflow-y: auto;          /* Permite deslizar hacia abajo dentro de la carta */
+  -webkit-overflow-scrolling: touch;
+  padding: 10px;
+  color: #3b101d;
+  background: var(--cream);
+  border-radius: 16px;
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(226, 190, 125, 0.35);
+  animation: card-open 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+.close { position: absolute; top: 12px; right: 16px; border: 0; background: none; color: #5c6a82; font-size: 1.8rem; cursor: pointer; }
+.modal-kicker { color: #8c6b32; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; }
+.modal-day { margin: 10px 0 0; color: var(--pine); font-size: 2.2rem; font-weight: 800; }
+.ornament { color: #b48b4e; margin: 8px 0; }
+.modal h2 { font-size: 1.5rem; font-weight: 800; margin: 6px 0 14px; }
+.modal-message { line-height: 1.75; color: #33415c; font-size: 0.98rem; white-space: pre-line; }
+.modal-sign { margin-top: 24px; color: #8c6b32; font-family: 'Playfair Display', serif; font-style: italic; }
+
+.game { margin-top: 20px; padding: 16px; background: #e6dfd3; border-radius: 10px; }
+.game p { margin: 0 0 12px; color: #162238; font-size: 0.9rem; font-weight: 700; }
+.game button { border: none; border-radius: 20px; padding: 8px 14px; margin: 4px; background: var(--pine); color: white; font-weight: 500; cursor: pointer; }
+.game button:hover { filter: brightness(1.15); }
+.game .answer { margin-top: 10px; color: #785822; font-size: 0.88rem; font-weight: 700; }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 720px) {
+  .calendar {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 96px;
+    gap: 10px;
+  }
+  .day.special { grid-column: span 2; grid-row: span 2; }
+}
+
+/* Controles flotantes de música */
+.music-controls {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+}
+
+.music-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 190, 125, 0.45);
+  background: rgba(59, 16, 29, 0.85);
+  color: var(--gold);
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.next-btn {
+  width: 38px;
+  height: 38px;
+  align-self: center;
+  font-size: 0.9rem;
+}
+
+.music-btn:hover {
+  transform: scale(1.08);
+  background: var(--pine);
+}
+
+.music-btn.playing {
+  animation: pulse-music 2.2s infinite;
+}
+
+@keyframes pulse-music {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(226, 190, 125, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45); }
+  50%      { box-shadow: 0 0 0 8px rgba(226, 190, 125, 0), 0 6px 18px rgba(0, 0, 0, 0.45); }
+}
+
+
+/* 1. Asegura que los puntitos blancos se vean sobre la pantalla de la puerta */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 51; /* Por encima de la portada (50) */
+}
+
+/* 2. Fondo verde bosque estilo navideño para la pantalla de la puerta */
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(33, 92, 62, 0.45), transparent 65%),
+    #0e2b1d; /* Verde bosque oscuro idéntico al de la foto */
+  transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s;
+}
+
+
+.welcome-screen.opened {
+  opacity: 0;
+  transform: scale(1.06);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.welcome-eyebrow {
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  margin: 0 0 10px;
+}
+
+.welcome-title {
+  color: #ffffff;
+  font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 32px;
+}
+
+/* Sticker de la puerta */
+.door-sticker {
+  background: var(--cream);
+  padding: 12px 12px 0 12px;
+  border-radius: 105px 105px 10px 10px;
+  border: none;
+  cursor: pointer;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.2);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  perspective: 800px;
+}
+
+.door-sticker:hover {
+  transform: translateY(-5px) scale(1.03);
+}
+
+.door-sticker:active {
+  transform: scale(0.98);
+}
+
+.door-arch {
+  position: relative;
+  width: 168px;
+  height: 235px;
+  background: linear-gradient(180deg, #9c2b47 0%, #7a233c 100%);
+  border-radius: 92px 92px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 26px;
+  transform-origin: left center;
+  transition: transform 0.6s ease;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.2);
+}
+
+/* Efecto de puerta abriéndose al hacer clic */
+.door-sticker.swing .door-arch {
+  transform: rotateY(-55deg);
+}
+
+/* Corona navideña */
+.wreath {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 11px solid #246346;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.15);
+  margin-bottom: 14px;
+  position: relative;
+}
+
+/* Detalle rojo en la corona */
+.wreath::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  background: #d3232a;
+  border-radius: 50%;
+}
+
+/* Placa con nombre */
+.door-plate {
+  background: var(--cream);
+  color: #3b101d;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.15rem;
+  padding: 5px 22px;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  margin-bottom: 16px;
+}
+
+/* Relieves inferiores de la puerta */
+.door-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 78%;
+  height: 68px;
+}
+
+.door-panels span {
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* Perilla dorada */
+.door-knob {
+  position: absolute;
+  right: 14px;
+  top: 56%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.welcome-hint {
+  color: #e6dedc;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  margin: 24px 0 0;
+  opacity: 0.85;
+  animation: pulse-hint 2s infinite;
+}
+
+@keyframes pulse-hint {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+/* Cursor y animación de sacudida para días bloqueados */
+.day.locked {
+  cursor: pointer;
+}
+
+.day.shake {
+  animation: gift-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes gift-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20%      { transform: translateX(-5px) rotate(-2.5deg); }
+  40%      { transform: translateX(5px) rotate(2.5deg); }
+  60%      { transform: translateX(-4px) rotate(-1.5deg); }
+  80%      { transform: translateX(4px) rotate(1.5deg); }
+}
+
+/* Aviso flotante en la parte inferior */
+.locked-toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 55;
+  background: rgba(59, 16, 29, 0.95);
+  color: var(--cream);
+  border: 1px solid var(--gold);
+  padding: 10px 20px;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+}
+
+.locked-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+
+/* --- Efecto de mensaje oculto hasta completar minijuego --- */
+.modal-message.secret-blur {
+  filter: blur(7px);
+  user-select: none;
+  opacity: 0.45;
+  transition: filter 0.6s ease, opacity 0.6s ease;
+}
+
+.modal-message.revealed {
+  filter: blur(0);
+  opacity: 1;
+}
+
+/* 1. Minijuego: Explotar burbujas */
+.bubble-area {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.bubble-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  font-size: 1.15rem !important;
+  background: radial-gradient(circle at 30% 30%, #e8a7b4, var(--pine)) !important;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 4px 10px rgba(122, 35, 60, 0.3);
+  transition: transform 0.2s ease, opacity 0.25s ease !important;
+}
+
+.bubble-btn.popped {
+  transform: scale(1.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 2. Minijuego: Mantener presionado para encender vela */
+.candle-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.candle-visual {
+  position: relative;
+  width: 28px;
+  height: 54px;
+  background: linear-gradient(180deg, #fffdf9, #e6d5c3);
+  border-radius: 4px 4px 2px 2px;
+  margin-top: 26px;
+  box-shadow: inset 0 -4px 6px rgba(0,0,0,0.1);
+}
+
+.candle-wick {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 8px;
+  background: #3b101d;
+}
+
+.candle-flame {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.1);
+  width: 16px;
+  height: 24px;
+  background: radial-gradient(circle at 50% 75%, #fff7b2 0%, #ffb703 55%, #fb8500 100%);
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  opacity: 0;
+  box-shadow: 0 0 18px #ffb703;
+  transition: transform 0.1s linear, opacity 0.15s ease;
+}
+
+.hold-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* 3. Minijuego: Tarjeta para rascar */
+.scratch-wrap {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px dashed #c59b4e;
+  background: #fffaf5;
+  display: grid;
+  place-items: center;
+}
+
+.scratch-secret-text {
+  padding: 10px 14px;
+  font-weight: 700;
+  color: var(--pine);
+  font-size: 0.92rem;
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* 4. Minijuego: Bola de nieve */
+.snowglobe-btn {
+  width: 78px;
+  height: 78px;
+  border-radius: 50% !important;
+  font-size: 2rem !important;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d9e6f2) !important;
+  border: 3px solid var(--gold) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+
+/* --- 5. Dinámica nueva: Abrir sobre --- */
+.envelope-btn {
+  font-size: 2.6rem !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 6px 14px !important;
+  transition: transform 0.25s ease !important;
+}
+
+.envelope-btn:hover {
+  transform: scale(1.15) rotate(-4deg) !important;
+}
+
+/* --- 6. Dinámica nueva: Atrapar corazones --- */
+.hearts-area {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.heart-target {
+  width: 44px;
+  height: 44px;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  font-size: 1.2rem !important;
+  background: var(--berry) !important;
+  animation: heart-bounce 0.8s infinite alternate ease-in-out;
+}
+
+.heart-target:nth-child(even) {
+  animation-delay: 0.3s;
+}
+
+.heart-target.caught {
+  background: var(--gold) !important;
+  animation: none;
+  transform: scale(0.92);
+  opacity: 0.75;
+}
+
+@keyframes heart-bounce {
+  from { transform: translateY(-4px); }
+  to   { transform: translateY(4px); }
+}
+
+/* --- 7. Dinámica nueva: Combinación secreta --- */
+.code-display {
+  font-size: 1.3rem;
+  letter-spacing: 0.3em;
+  background: #ffffff;
+  color: #3b101d;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(197, 155, 78, 0.5);
+  margin: 0 auto 10px;
+  width: fit-content;
+  min-width: 110px;
+  min-height: 36px;
+}
+
+
+/* --- Carta del Día 24 más compacta (sin quitar texto) --- */
+.modal.day-24 .modal-inner {
+  padding: 28px 20px 20px;
+}
+
+.modal.day-24 .modal-day {
+  font-size: 1.7rem;
+}
+
+.modal.day-24 h2 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.modal.day-24 .modal-message {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.modal.day-24 .game {
+  margin-top: 12px;
+  padding: 10px 12px;
+}
+
+.modal.day-24 .modal-sign {
+  margin-top: 14px;
+  font-size: 0.92rem;
+}
+
+/* --- Estilo del Pase y Botón del Día 24 --- */
+.gift-unwrap-btn {
+  background: linear-gradient(135deg, #e5c37b, #b88a3b) !important;
+  color: #3b101d !important;
+  font-weight: 800 !important;
+  padding: 9px 18px !important;
+  font-size: 0.88rem !important;
+  border: 1px solid #fff3d1 !important;
+}
+
+.voucher-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fffdf8, #f4e3c1);
+  border: 2px dashed #b88a3b;
+  color: #3b101d;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.voucher-tag {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #9c7535;
+}
+
+.voucher-card strong {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: var(--pine);
+}
+
+.voucher-card small {
+  font-size: 0.74rem;
+  color: #59333e;
+}
+
+.confetti-piece {
+  position: fixed;
+  top: -30px;
+  z-index: 99;
+  font-size: 1.25rem;
+  pointer-events: none;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+}
