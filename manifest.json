@@ -1,6 +1,6 @@
 {
-  "name": "Calendario de Adviento · Para Anahí",
-  "short_name": "Para Anahí",
+  "name": "Calendario de Adviento",
+  "short_name": "Calendario de Adviento",
   "description": "24 pequeños motivos para sonreír este diciembre.",
   "start_url": "./index.html",
   "display": "standalone",
